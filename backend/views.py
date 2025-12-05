@@ -1,63 +1,72 @@
-from django.shortcuts import render, redirect, get_object_or_404
+from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
+from django.urls import reverse_lazy
 from django.utils import timezone
+from django.contrib.messages.views import SuccessMessageMixin
 from django.contrib import messages
 from .models import Post
 from .forms import PostForm
 
-def post_list(request):
-    posts = Post.objects.all().order_by('-criado_em')
-    return render(request, 'backend/index.html', {'post_list': posts})
+class PostListView(ListView):
+    model = Post
+    template_name = 'backend/index.html'
+    context_object_name = 'post_list'
+    ordering = ['-criado_em']
+    paginate_by = 10  # Opcional: paginação
 
-def search_post(request):
-    query = request.GET.get('q', '')
+class PostSearchView(ListView):
+    model = Post
+    template_name = 'backend/search.html'
+    context_object_name = 'post_list'
     
-    if query:
-        posts = Post.objects.filter(titulo__icontains=query)
-    else:
-        posts = Post.objects.none()
+    def get_queryset(self):
+        query = self.request.GET.get('q', '')
+        if query:
+            return Post.objects.filter(titulo__icontains=query)
+        return Post.objects.none()
     
-    context = {
-        'post_list': posts,
-        'query': query
-    }
-    return render(request, 'backend/search.html', context)
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['query'] = self.request.GET.get('q', '')
+        return context
 
-def detail_post(request, post_id):
-    post = get_object_or_404(Post, id=post_id)
-    return render(request, 'backend/detail.html', {'post': post})
+class PostDetailView(DetailView):
+    model = Post
+    template_name = 'backend/detail.html'
+    context_object_name = 'post'
+    pk_url_kwarg = 'post_id'
 
-def create_post(request):
-    if request.method == 'POST':
-        form = PostForm(request.POST)
-        if form.is_valid():
-            post = form.save()
-            messages.success(request, 'Post criado com sucesso!')
-            return redirect('backend:detail', post_id=post.id)
-    else:
-        form = PostForm(initial={'criado_em': timezone.now()})
+class PostCreateView(SuccessMessageMixin, CreateView):
+    model = Post
+    form_class = PostForm
+    template_name = 'backend/create.html'
+    success_message = "Post criado com sucesso!"
     
-    return render(request, 'backend/create.html', {'form': form})
+    def get_success_url(self):
+        return reverse_lazy('backend:detail', kwargs={'post_id': self.object.id})
+    
+    def get_initial(self):
+        initial = super().get_initial()
+        initial['criado_em'] = timezone.now()
+        return initial
 
-def update_post(request, post_id):
-    post = get_object_or_404(Post, id=post_id)
+class PostUpdateView(SuccessMessageMixin, UpdateView):
+    model = Post
+    form_class = PostForm
+    template_name = 'backend/update.html'
+    pk_url_kwarg = 'post_id'
+    success_message = "Post atualizado com sucesso!"
     
-    if request.method == 'POST':
-        form = PostForm(request.POST, instance=post)
-        if form.is_valid():
-            form.save()
-            messages.success(request, 'Post atualizado com sucesso!')
-            return redirect('backend:detail', post_id=post.id)
-    else:
-        form = PostForm(instance=post)
-    
-    return render(request, 'backend/update.html', {'form': form, 'post': post})
+    def get_success_url(self):
+        return reverse_lazy('backend:detail', kwargs={'post_id': self.object.id})
 
-def delete_post(request, post_id):
-    post = get_object_or_404(Post, id=post_id)
+class PostDeleteView(SuccessMessageMixin, DeleteView):
+    model = Post
+    template_name = 'backend/delete.html'
+    pk_url_kwarg = 'post_id'
+    context_object_name = 'post'
+    success_url = reverse_lazy('backend:index')
+    success_message = "Post deletado com sucesso!"
     
-    if request.method == 'POST':
-        post.delete()
-        messages.success(request, 'Post deletado com sucesso!')
-        return redirect('backend:index')
-    
-    return render(request, 'backend/delete.html', {'post': post})
+    def delete(self, request, *args, **kwargs):
+        messages.success(self.request, self.success_message)
+        return super().delete(request, *args, **kwargs)
