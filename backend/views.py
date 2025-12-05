@@ -1,7 +1,8 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.utils import timezone
+from django.contrib import messages
 from .models import Post
-
+from .forms import PostForm
 
 def post_list(request):
     posts = Post.objects.all().order_by('-criado_em')
@@ -27,43 +28,36 @@ def detail_post(request, post_id):
 
 def create_post(request):
     if request.method == 'POST':
-        
-        post = Post.objects.create(
-            titulo=request.POST.get('titulo', ''),
-            conteudo=request.POST.get('conteudo', ''),
-            criado_em=request.POST.get('criado_em', timezone.now())
-        )
-        return redirect('backend:detail', post_id=post.id)
+        form = PostForm(request.POST)
+        if form.is_valid():
+            post = form.save()
+            messages.success(request, 'Post criado com sucesso!')
+            return redirect('backend:detail', post_id=post.id)
+    else:
+        form = PostForm(initial={'criado_em': timezone.now()})
     
-    # Se for GET, mostra formulário vazio
-    return render(request, 'backend/create.html')
+    return render(request, 'backend/create.html', {'form': form})
 
-# View para atualizar um post existente
 def update_post(request, post_id):
     post = get_object_or_404(Post, id=post_id)
     
     if request.method == 'POST':
-        # Atualiza post sem validação
-        post.titulo = request.POST.get('titulo', '')
-        post.conteudo = request.POST.get('conteudo', '')
-        
-        criado_em = request.POST.get('criado_em')
-        if criado_em:
-            post.criado_em = criado_em
-        
-        post.save()
-        return redirect('backend:detail', post_id=post.id)
+        form = PostForm(request.POST, instance=post)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Post atualizado com sucesso!')
+            return redirect('backend:detail', post_id=post.id)
+    else:
+        form = PostForm(instance=post)
     
-    # Se for GET, mostra formulário preenchido
-    return render(request, 'backend/update.html', {'post': post, 'editing': True})
+    return render(request, 'backend/update.html', {'form': form, 'post': post})
 
-# View para deletar um post
 def delete_post(request, post_id):
     post = get_object_or_404(Post, id=post_id)
     
     if request.method == 'POST':
         post.delete()
+        messages.success(request, 'Post deletado com sucesso!')
         return redirect('backend:index')
     
-    # Se for GET, mostra página de confirmação
     return render(request, 'backend/delete.html', {'post': post})
