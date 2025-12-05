@@ -1,0 +1,27 @@
+{% extends 'base.html' %} 
+
+{% block title %}
+  {{ post.titulo }}
+{% endblock title %}
+
+{% block content %}
+
+<h2>{{ post.titulo }}</h2>
+
+<p><strong>Publicado em:</strong> {{ post.criado_em|date:"d/m/Y H:i" }}</p>
+
+<hr>
+
+<div>
+  {{ post.conteudo|safe }}
+</div>
+
+<hr>
+
+<p>
+  <a href="{% url 'backend:update' post.id %}">Editar</a> | 
+  <a href="{% url 'backend:delete' post.id %}">Apagar</a> | 
+  <a href="{% url 'backend:index' %}">Voltar para lista</a>
+</p>
+
+{% endblock content %}

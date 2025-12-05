@@ -1,0 +1,40 @@
+{% extends 'base.html' %} 
+{% block content %}
+
+<h2>Todos os Posts</h2>
+
+<section>
+  <p>
+    Procurando algo? <a href="{% url 'backend:search' %}">Buscar Posts</a>
+  </p>
+  <p>
+    Poste Agora!
+    <a href="{% url 'backend:create' %}">Criar Novo Post</a>
+  </p>
+</section>
+
+{% if post_list %}
+<section class="lista-de-cards">
+  {% for post in post_list %}
+  <article class="card">
+    <a href="{% url 'backend:detail' post.id %}">
+        <div class="post-placeholder">
+          <h3>{{ post.titulo }}</h3>
+        </div>
+      {% endif %}
+    </a>
+    <div class="card-content">
+      <h3>{{ post.titulo|truncatechars:30 }}</h3>
+      <p class="post-date">{{ post.data_postagem|date:"d/m/Y" }}</p>
+      <p class="post-excerpt">
+        {{ post.conteudo|striptags|truncatechars:80|safe }}
+      </p>
+    </div>
+  </article>
+  {% endfor %}
+</section>
+{% else %}
+<p>Não foi encontrado nenhum post.</p>
+{% endif %} 
+
+{% endblock content %}

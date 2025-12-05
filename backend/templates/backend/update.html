@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Editar Post "{{ post.titulo }}"</h2>
+
+<form method="post" action="{% url 'backend:update' post.id %}">
+  {% csrf_token %}
+  
+
+  <p>Título:</p>
+  <input type="text" name="titulo" id="id_titulo" value="{{ post.titulo }}" style="width: 80%;" required>
+
+  
+  <p>Conteúdo:</p>
+  <textarea name="conteudo" id="id_conteudo" rows="10" style="width: 80%;" required>{{ post.conteudo }}</textarea>
+
+  
+  <button type="submit">Atualizar</button>
+</form>
+
+{% endblock content %}

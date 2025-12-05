@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Apagar Post</h2>
+
+<p>Tem certeza que deseja apagar o post <strong>"{{ post.titulo }}"</strong>?</p>
+
+
+<form method="post" action="{% url 'backend:delete' post.id %}">
+  {% csrf_token %}
+  <button type="submit">Sim, apagar</button>
+  <a href="{% url 'backend:detail' post.id %}">Cancelar</a>
+</form>
+
+{% endblock content %}
