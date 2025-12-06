@@ -4,7 +4,8 @@ from django.urls import reverse_lazy
 from django.utils import timezone
 from django.contrib.messages.views import SuccessMessageMixin
 from django.contrib import messages
-from .models import Post
+from django.db.models import Count
+from .models import Post, Categoria
 from .forms import PostForm, CommentForm
 
 class PostListView(ListView):
@@ -87,3 +88,35 @@ class PostDeleteView(SuccessMessageMixin, DeleteView):
     def delete(self, request, *args, **kwargs):
         messages.success(self.request, self.success_message)
         return super().delete(request, *args, **kwargs)
+
+class CategoriaListView(ListView):
+    model = Categoria
+    template_name = 'backend/categoria_list.html'
+    context_object_name = 'categorias'
+    
+    def get_queryset(self):
+        return Categoria.objects.annotate(
+            num_posts=Count('post', distinct=True)
+        ).order_by('nome')
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['total_posts'] = Post.objects.count()
+        return context
+
+class CategoriaDetailView(ListView):
+    model = Post
+    template_name = 'backend/categoria_detail.html'
+    context_object_name = 'post_list'
+    paginate_by = 10
+    
+    def get_queryset(self):
+        self.categoria = get_object_or_404(Categoria, id=self.kwargs['categoria_id'])
+        return Post.objects.filter(categorias=self.categoria).order_by('-criado_em')
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['categoria'] = self.categoria
+        context['categorias'] = Categoria.objects.all()
+        context['categoria_id'] = self.kwargs['categoria_id']
+        return context

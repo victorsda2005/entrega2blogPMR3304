@@ -1,10 +1,10 @@
 from django import forms
-from .models import Post, Comment
+from .models import Post, Comment, Categoria
 
 class PostForm(forms.ModelForm):
     class Meta:
         model = Post
-        fields = ['titulo', 'conteudo']
+        fields = ['titulo', 'conteudo', 'categorias']
 
 class CommentForm(forms.ModelForm):
     class Meta:
@@ -14,3 +14,7 @@ class CommentForm(forms.ModelForm):
             'autor' : 'Usuário',
             'texto' : 'Comentário',
         }
+class CategoriaForm(forms.ModelForm):
+    class Meta:
+        model = Categoria
+        fields = ['nome', 'descricao']

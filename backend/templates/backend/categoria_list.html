@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1>Categorias</h1>
+
+<p>Total de categorias: {{ categorias.count }}</p>
+<p>Total de posts: {{ total_posts }}</p>
+
+{% if categorias %}
+    <ul>
+    {% for categoria in categorias %}
+        <li>
+            <h3>
+                <a href="{% url 'backend:categoria_detail' categoria.id %}">
+                    {{ categoria.nome }}
+                </a>
+            </h3>
+            
+            {% if categoria.descricao %}
+            <p>{{ categoria.descricao|truncatechars:100 }}</p>
+            {% endif %}
+            
+            <p><strong>Posts:</strong> {{ categoria.num_posts }}</p>
+            
+            <a href="{% url 'backend:categoria_detail' categoria.id %}">Ver posts nesta categoria</a>
+        </li>
+    {% endfor %}
+    </ul>
+{% else %}
+    <p>Nenhuma categoria cadastrada ainda.</p>
+{% endif %}
+
+<p><a href="{% url 'backend:index' %}">Voltar para todos os posts</a></p>
+{% endblock %}

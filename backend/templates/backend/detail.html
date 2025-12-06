@@ -10,6 +10,14 @@
 
 <p><strong>Publicado em:</strong> {{ post.criado_em|date:"d/m/Y H:i" }}</p>
 
+{% if post.categorias.all %}
+<p><strong>Categorias:</strong>
+    {% for categoria in post.categorias.all %}
+        <a href="{% url 'backend:categoria_detail' categoria.id %}">{{ categoria.nome }}</a>{% if not forloop.last %}, {% endif %}
+    {% endfor %}
+</p>
+{% endif %}
+
 <hr>
 
 <div>

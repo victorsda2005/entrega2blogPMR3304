@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Posts na categoria: {{ categoria.nome }}</h2>
+<p>{{ categoria.descricao }}</p>
+
+{% if post_list %}
+    <section class="lista-de-cards">
+        {% for post in post_list %}
+        <article class="card">
+            <a href="{% url 'backend:detail' post.id %}">
+                {% if post.imagem_destaque %}
+                <img src="{{ post.imagem_destaque.url }}" alt="{{ post.titulo }}">
+                {% endif %}
+                <div class="card-content">
+                    <h3>{{ post.titulo }}</h3>
+                    <p>{{ post.resumo|truncatechars:150 }}</p>
+                    <small>{{ post.criado_em|date:"d/m/Y" }}</small>
+                </div>
+            </a>
+        </article>
+        {% endfor %}
+    </section>
+{% else %}
+    <p>Nenhum post encontrado nesta categoria.</p>
+{% endif %}
+
+<a href="{% url 'backend:index' %}">← Voltar para todos os posts</a>
+{% endblock %}
