@@ -24,4 +24,30 @@
   <a href="{% url 'backend:index' %}">Voltar para lista</a>
 </p>
 
+<hr>
+
+<section>
+    <header>
+        <h3>Comentários</h3>
+    </header>
+    <ul>
+        {% if post.comment_set.all %}
+            {% for comentario in post.comment_set.all %}
+                <figure>
+                    <blockquote>
+                        "{{ comentario.texto }}"
+                    </blockquote>
+                    <figcaption>—{{ comentario.autor }}, {{ comentario.criado_em|date:"d/m/Y H:i" }}</figcaption>
+                </figure>
+            {% endfor %}
+        {% else %}
+            <p>Ainda não existe nenhum comentário para este post.</p>
+        {% endif %}
+</ul>
+    
+    <hr>
+
+    <a href="{% url 'backend:comment' post.pk %}"><button>Adicione um comentário</button></a>
+</section>
+
 {% endblock content %}

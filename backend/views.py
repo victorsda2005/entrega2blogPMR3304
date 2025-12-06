@@ -1,10 +1,11 @@
+from django.shortcuts import render, get_object_or_404, redirect
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 from django.urls import reverse_lazy
 from django.utils import timezone
 from django.contrib.messages.views import SuccessMessageMixin
 from django.contrib import messages
 from .models import Post
-from .forms import PostForm
+from .forms import PostForm, CommentForm
 
 class PostListView(ListView):
     model = Post
@@ -34,6 +35,22 @@ class PostDetailView(DetailView):
     template_name = 'backend/detail.html'
     context_object_name = 'post'
     pk_url_kwarg = 'post_id'
+
+def add_comment(request, post_id):
+    post = get_object_or_404(Post, id=post_id)
+    if request.method == 'POST':
+        form = CommentForm(request.POST)
+        if form.is_valid():
+            comentario = form.save(commit=False)
+            comentario.post = post
+            comentario.autor = request.user
+            comentario.save()
+            messages.success(request, 'Comentário adicionado com sucesso!')
+            return redirect('backend:detail', post_id=post.id)
+    else:
+        form = CommentForm()
+    
+    return render(request, 'backend/comment.html', {'form': form, 'post': post})
 
 class PostCreateView(SuccessMessageMixin, CreateView):
     model = Post

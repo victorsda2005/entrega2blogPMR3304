@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Escreva seu comentário {{ post.title }} </h2>
+
+<form action="{% url 'backend:comment' post.id %}" method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Postar Comentário</button>
+</form>
+
+<p><a href="{% url 'backend:detail' post.id %}">Voltar para a página do post</a></p>
+{% endblock content %}
